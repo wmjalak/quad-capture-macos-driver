@@ -38,3 +38,7 @@ streaming itself from inside coreaudiod, so it needs no kernel extension.
 - MIDI (interface 2, alt 0): standard USB-MIDI 1.0 packets on bulk eps 0x06/0x86. Cable 0 carries
   MIDI IN/OUT, and cable 1 carries Roland DT1 status SysEx (`F0 41 10 00 00 56 12 addr4 data sum F7`)
   sent when the controls change. The bridge drops cable 1.
+
+## License
+MIT, see [LICENSE](LICENSE). This project has no affiliation with Roland Corporation and
+Roland does not endorse it. "Roland" and "QUAD-CAPTURE" are trademarks of their owner.
