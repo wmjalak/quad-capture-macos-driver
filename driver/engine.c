@@ -447,7 +447,22 @@ static void stop_locked(void) {
     logf_("engine stopped");
 }
 
+static int start_once(void);
+
+// Right after the device (re)enumerates it rejects playback transfers for a few hundred ms
+// (WriteIsochPipeAsync -> kIOReturnBadArgument), so retry for a while before giving up.
 int qc_engine_start(void) {
+    int r = -1;
+    for (int attempt = 1; attempt <= 8; attempt++) {
+        r = start_once();
+        if (r == 0) { if (attempt > 1) logf_("engine started on attempt %d", attempt); return 0; }
+        if (!qc_device_present()) break;
+        usleep(250000);
+    }
+    return r;
+}
+
+static int start_once(void) {
     pthread_mutex_lock(&g_lock);
     if (atomic_load(&g_running)) { pthread_mutex_unlock(&g_lock); return 0; }
     reset_state();
