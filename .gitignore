@@ -1,0 +1,8 @@
+# recordings (may contain voice) and build output
+*.wav
+*.raw
+driver/build/
+driver/test_engine
+probe/capture
+probe/descdump
+.DS_Store
