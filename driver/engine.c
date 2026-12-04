@@ -392,6 +392,8 @@ static int open_handles(void) {
         r = (*g_dev)->USBDeviceOpen(g_dev); if (r) { logf_("USBDeviceOpen 0x%x", r); return r; }
         g_devOpened = true;
         r = (*g_dev)->SetConfiguration(g_dev, 1); if (r) { logf_("SetConfiguration 0x%x", r); return r; }
+        // release the exclusive device open so the MIDI daemon can use interface 2
+        (*g_dev)->USBDeviceClose(g_dev); g_devOpened = false;
     }
     IOUSBFindInterfaceRequest req = { kIOUSBFindInterfaceDontCare, kIOUSBFindInterfaceDontCare, kIOUSBFindInterfaceDontCare, kIOUSBFindInterfaceDontCare };
     io_iterator_t it; r = (*g_dev)->CreateInterfaceIterator(g_dev, &req, &it); if (r) return r;

@@ -144,13 +144,15 @@ int main(int argc, char **argv) {
     if (!pipeRef) { fprintf(stderr, "iso IN pipe not found\n"); return 1; }
 
     // UAC1 SET_CUR sampling frequency on endpoint 0x85 (harmless if device ignores it)
-    UInt8 freq[3] = { rate & 0xff, (rate>>8)&0xff, (rate>>16)&0xff };
-    IOUSBDevRequest dr = { .bmRequestType = 0x22, .bRequest = 0x01, .wValue = 0x0100, .wIndex = 0x85, .wLength = 3, .pData = freq };
-    r = (*dev)->DeviceRequest(dev, &dr);
-    printf("SET_CUR sample rate %d: 0x%x\n", rate, r);
-    UInt8 got[3] = {0}; dr = (IOUSBDevRequest){ .bmRequestType = 0xa2, .bRequest = 0x81, .wValue = 0x0100, .wIndex = 0x85, .wLength = 3, .pData = got };
-    r = (*dev)->DeviceRequest(dev, &dr);
-    printf("GET_CUR sample rate: 0x%x -> %d\n", r, got[0] | got[1]<<8 | got[2]<<16);
+    int eps[2] = { 0x05, 0x85 };
+    for (int e = 0; e < 2; e++) {
+        UInt8 freq[3] = { rate & 0xff, (rate>>8)&0xff, (rate>>16)&0xff };
+        IOUSBDevRequest dr = { .bmRequestType = 0x22, .bRequest = 0x01, .wValue = 0x0100, .wIndex = eps[e], .wLength = 3, .pData = freq };
+        r = (*dev)->DeviceRequest(dev, &dr);
+        UInt8 got[3] = {0}; IOUSBDevRequest gr = { .bmRequestType = 0xa2, .bRequest = 0x81, .wValue = 0x0100, .wIndex = eps[e], .wLength = 3, .pData = got };
+        IOReturn r2 = (*dev)->DeviceRequest(dev, &gr);
+        printf("ep 0x%02x SET_CUR %d: 0x%x, GET_CUR: 0x%x -> %d\n", eps[e], rate, r, r2, got[0] | got[1]<<8 | got[2]<<16);
+    }
 
     CFRunLoopSourceRef src; (*intf)->CreateInterfaceAsyncEventSource(intf, &src);
     CFRunLoopAddSource(CFRunLoopGetCurrent(), src, kCFRunLoopDefaultMode);
@@ -162,6 +164,9 @@ int main(int argc, char **argv) {
     AbsoluteTime at; (*intf)->GetBusFrameNumber(intf, &nextFrame, &at);
     onext = nextFrame + 5; nextFrame += 10;
     for (int k = 0; k < NXFER; k++) { oxf[k].buf = calloc(1, UFRAMES*(ofpp+1)*OCH*BPS); osubmit(&oxf[k]); }
+    if (getenv("CAPDELAY")) { double dl = atof(getenv("CAPDELAY")); printf("playback only for %.1f s\n", dl);
+        CFRunLoopRunInMode(kCFRunLoopDefaultMode, dl, false);
+        (*intf)->GetBusFrameNumber(intf, &nextFrame, &at); nextFrame += 4; }
     for (int k = 0; k < NXFER; k++) { xf[k].buf = malloc(UFRAMES*MAXPKT); submit(&xf[k]); }
     printf("recording %.1f s at %d Hz...\n", secs, rate); fflush(stdout);
     UInt64 f0 = nextFrame;

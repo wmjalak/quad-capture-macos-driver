@@ -10,3 +10,6 @@ clang -Wall -O2 -arch arm64 -bundle -o "$B/Contents/MacOS/QuadCapture" plugin.c 
 codesign --force --sign - "$B"
 clang -Wall -O2 -o build/test_engine test_engine.c engine.c -framework IOKit -framework CoreFoundation
 echo "built $B"
+clang -Wall -O2 -Wno-deprecated-declarations -o build/qc-midid midid.c -framework CoreMIDI -framework CoreFoundation -framework IOKit
+codesign --force --sign - build/qc-midid
+echo "built build/qc-midid"
