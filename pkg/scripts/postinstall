@@ -1,0 +1,4 @@
+#!/bin/sh
+# Restart CoreAudio so it loads the newly installed driver.
+killall coreaudiod 2>/dev/null || true
+exit 0

@@ -1,0 +1,14 @@
+<html><body style="font-family: -apple-system, sans-serif; font-size: 13px">
+<h3>QUAD-CAPTURE community driver</h3>
+<p>This package installs an unofficial CoreAudio driver for the Roland QUAD-CAPTURE (UA-55),
+for Macs where Roland's own driver no longer works (Apple Silicon, macOS 13 and later).</p>
+<ul>
+<li>44.1 kHz, 6 inputs (1–2 analog, 3–4 digital, 5–6 loopback), 4 outputs</li>
+<li>48/96/192 kHz and MIDI are not supported</li>
+</ul>
+<p>The driver goes into <code>/Library/Audio/Plug-Ins/HAL/</code>. The installer then restarts
+CoreAudio, so audio stops for a moment.</p>
+<p>To remove the driver, run in Terminal:<br>
+<code>sudo /Library/Audio/Plug-Ins/HAL/QuadCapture.driver/Contents/Resources/uninstall.sh</code></p>
+<p>Roland Corporation has no affiliation with this project and does not endorse it.</p>
+</body></html>

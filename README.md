@@ -11,10 +11,23 @@ streaming itself from inside coreaudiod, so it needs no kernel extension.
 - 48/96 kHz not supported yet (needs an unknown Roland vendor command)
 - MIDI via a small CoreMIDI bridge (`qc-midid`), ports named "QUAD-CAPTURE"
 
-## Build and install
+## Install
+Download `QuadCapture-<version>.pkg` from [Releases](../../releases) and open it.
+The package is not signed with an Apple Developer ID, so macOS blocks it the first time.
+Allow it in **System Settings → Privacy & Security → Open Anyway**, then run the installer again.
+The installer restarts CoreAudio, so audio stops for a moment.
+
+To uninstall:
+
+    sudo /Library/Audio/Plug-Ins/HAL/QuadCapture.driver/Contents/Resources/uninstall.sh
+
+Requires macOS 12 or later. The binary is universal (Apple Silicon and Intel); only Apple Silicon has been tested.
+
+## Build from source
     driver/build.sh
     sudo driver/install.sh      # copies to /Library/Audio/Plug-Ins/HAL, restarts coreaudiod
     sudo driver/uninstall.sh
+    pkg/package.sh              # builds dist/QuadCapture-<version>.pkg
     driver/install-midi.sh      # MIDI bridge as a per-user LaunchAgent (no sudo)
     driver/uninstall-midi.sh
 

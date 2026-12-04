@@ -6,3 +6,5 @@ driver/test_engine
 probe/capture
 probe/descdump
 .DS_Store
+dist/
+pkg/work/
